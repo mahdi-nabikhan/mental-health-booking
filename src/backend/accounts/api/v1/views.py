@@ -7,6 +7,8 @@ from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.generics import GenericAPIView,ListAPIView
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
 
 
 class JwtLoginApiView(TokenObtainPairView):
@@ -195,9 +197,64 @@ class JwtRefreshApiView(APIView):
             
 
 
-class JwtLogoutApiView(APIView):
 
+
+class JwtRefreshApiView(APIView):
     def post(self, request, *args, **kwargs):
+        refresh_token = request.COOKIES.get("refresh_token")
+
+        if not refresh_token:
+            return Response(
+                {"detail": "Refresh token not found."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        try:
+            refresh = RefreshToken(refresh_token)
+            access_token = str(refresh.access_token)
+
+            response = Response(
+                {"detail": "Token refreshed successfully."},
+                status=status.HTTP_200_OK,
+            )
+
+            response.set_cookie(
+                key="access_token",
+                value=access_token,
+                httponly=True,
+                secure=False,
+                samesite="Strict",
+                max_age=60 * 60,
+            )
+
+            if getattr(refresh, "access_token", None) and refresh_token:
+                
+                new_refresh = RefreshToken.for_user(
+                    request.user
+                ) if request.user and request.user.is_authenticated else None
+
+                pass
+
+            return response
+
+        except TokenError:
+            return Response(
+                {"detail": "Invalid or expired refresh token."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+
+class JwtLogoutApiView(APIView):
+    def post(self, request, *args, **kwargs):
+        refresh_token = request.COOKIES.get("refresh_token")
+
+        if refresh_token:
+            try:
+                token = RefreshToken(refresh_token)
+                token.blacklist()
+            except TokenError:
+                pass
+
         response = Response(
             {"detail": "Successfully logged out."},
             status=status.HTTP_200_OK,
@@ -214,4 +271,3 @@ class JwtLogoutApiView(APIView):
         )
 
         return response
-

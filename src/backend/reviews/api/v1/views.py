@@ -3,7 +3,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from reviews.models import Review
-from reviews.permissions import HasBookedSlot, IsPatient, IsReviewOwner, IsTherapist
+from .permissions import HasBookedSlot, IsPatient, IsReviewOwner, IsTherapist
 from .serializers import (
     PatientReviewCreateSerializer,
     PatientReviewListSerializer,

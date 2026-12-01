@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 import os
 
 from pathlib import Path
-
+from celery.schedules import crontab
 from datetime import timedelta
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -207,3 +207,31 @@ CORS_ALLOW_CREDENTIALS = True
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+
+
+
+
+
+
+SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "kavenegar")
+SMS_API_KEY = os.environ.get("SMS_API_KEY", "")
+SMS_PATIENT_TEMPLATE = os.environ.get("SMS_PATIENT_TEMPLATE", "booking-patient")
+SMS_THERAPIST_TEMPLATE = os.environ.get("SMS_THERAPIST_TEMPLATE", "booking-therapist")
+
+
+
+TIME_ZONE = "Asia/Tehran"
+USE_TZ = True
+
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://redis:6379/0")
+CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://redis:6379/0")
+CELERY_TIMEZONE = "Asia/Tehran"
+CELERY_ENABLE_UTC = False
+
+CELERY_BEAT_SCHEDULE = {
+    "cleanup-expired-free-slots-midnight": {
+        "task": "booking.tasks.cleanup_expired_free_slots_task",
+        "schedule": crontab(hour=0, minute=0),  
+    },
+}

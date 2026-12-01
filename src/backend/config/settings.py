@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'accounts',
     'blog',
     'faq',
+    "reviews",
     'drf_spectacular_sidecar',
 ]
 

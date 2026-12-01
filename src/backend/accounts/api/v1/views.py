@@ -9,7 +9,7 @@ from rest_framework.generics import GenericAPIView,ListAPIView
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
-
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 class JwtLoginApiView(TokenObtainPairView):
     serializer_class = CustomObtainPairTokenSerializer
@@ -111,7 +111,7 @@ class TherapistPanelPatientDetailApiView(GenericAPIView):
         
 class PatientDetailApiView(GenericAPIView):
     serializer_class= PatientSerializers
-    
+    permission_classes = [IsAuthenticated]
     
     def get_object(self):
         return Patient.objects.get(user=self.request.user)

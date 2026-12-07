@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from django.conf import settings
 
 class JwtLoginApiView(TokenObtainPairView):
     serializer_class = CustomObtainPairTokenSerializer
@@ -29,13 +30,13 @@ class JwtLoginApiView(TokenObtainPairView):
             
             if Therapist.objects.filter(user=user).exists():
                 redirect_url = 'therapist'
-                
+            cookie_secure = not settings.DEBUG
             response = Response({'user_id':user.id,'redirect_url':redirect_url},status=status.HTTP_200_OK)
             response.set_cookie(
                 key='access_token',
                 value=access_token,
                 httponly=True,
-                secure=False,
+                secure=cookie_secure,
                 samesite='Strict',
                 max_age= 60 * 60)
             
@@ -43,7 +44,7 @@ class JwtLoginApiView(TokenObtainPairView):
                 key='refresh_token',
                 value=refresh_token,
                 httponly=True,
-                secure=False,
+                secure=cookie_secure,
                 samesite='Strict',
                 max_age= 60 *60*24* 7)
             return response
@@ -170,7 +171,7 @@ class JwtRefreshApiView(APIView):
             refresh = RefreshToken(refresh_token)
 
             access_token = str(refresh.access_token)
-
+            
             response = Response(
                 {"detail": "Token refreshed successfully."},
                 status=status.HTTP_200_OK,
@@ -217,12 +218,12 @@ class JwtRefreshApiView(APIView):
                 {"detail": "Token refreshed successfully."},
                 status=status.HTTP_200_OK,
             )
-
+            cookie_secure = not settings.DEBUG
             response.set_cookie(
                 key="access_token",
                 value=access_token,
                 httponly=True,
-                secure=False,
+                secure=cookie_secure,
                 samesite="Strict",
                 max_age=60 * 60,
             )
@@ -254,7 +255,8 @@ class JwtLogoutApiView(APIView):
                 token.blacklist()
             except TokenError:
                 pass
-
+        
+        
         response = Response(
             {"detail": "Successfully logged out."},
             status=status.HTTP_200_OK,

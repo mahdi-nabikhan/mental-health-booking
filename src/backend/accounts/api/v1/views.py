@@ -19,7 +19,7 @@ class JwtLoginApiView(TokenObtainPairView):
     
     
     def post(self, request, *args, **kwargs):
-        serializer = self.serializer_class(data= request.data)
+        serializer = self.serializer_class(data= request.data,context={"request": request})
         if serializer.is_valid():
             user = serializer.user
             data = serializer.validated_data
